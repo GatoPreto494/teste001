@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Controle de Clientes - Supabase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial, sans-serif; background:#f5f5f5; padding:20px; }
+    h1 { margin-bottom:10px; }
+    input, button { padding:8px; margin:4px; }
+    table { width:100%; border-collapse:collapse; margin-top:20px; background:#fff; }
+    th, td { border:1px solid #ccc; padding:8px; text-align:left; }
+    th { background:#eee; }
+  </style>
+</head>
+<body>
+
+<h1>Cadastro de Clientes (Supabase)</h1>
+
+<form id="formCliente">
+  <input type="text" id="nome" placeholder="Nome" required>
+  <input type="text" id="telefone" placeholder="Telefone" required>
+  <input type="date" id="data" required>
+  <button type="submit">Salvar</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nome</th>
+      <th>Telefone</th>
+      <th>Data</th>
+    </tr>
+  </thead>
+  <tbody id="lista"></tbody>
+</table>
+
+<script>
+const SUPABASE_URL = "https://bjlxttacpxecqphiook.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ylh8MpLS6NcJH2vnyFJDsg_hgBcQdMe";
+const TABLE = "clientes";
+
+async function carregarClientes() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=*`, {
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY
+    }
+  });
+  const data = await res.json();
+  const tbody = document.getElementById("lista");
+  tbody.innerHTML = "";
+  data.forEach(c => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${c.id}</td><td>${c.nome}</td><td>${c.telefone}</td><td>${c.data}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById("formCliente").addEventListener("submit", async e => {
+  e.preventDefault();
+  const cliente = {
+    nome: nome.value,
+    telefone: telefone.value,
+    data: data.value
+  };
+
+  await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}`, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(cliente)
+  });
+
+  e.target.reset();
+  carregarClientes();
+});
+
+carregarClientes();
+</script>
+
+</body>
+</html>
